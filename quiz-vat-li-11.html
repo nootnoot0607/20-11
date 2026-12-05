@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz trắc nghiệm Vật lí 11 – Ôn tập HKI</title>
+<style>
+:root{--ink:#1f2937;--mut:#6b7280;--bg:#f3f4f6;--card:#fff;--blue:#2563eb;--green:#15803d;--red:#b91c1c;--gbg:#dcfce7;--rbg:#fee2e2;--line:#e5e7eb}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:1.5rem;margin:.2em 0}
+.card{background:var(--card);border-radius:14px;padding:18px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.btn{font:inherit;border:0;border-radius:10px;padding:12px 18px;background:var(--blue);color:#fff;cursor:pointer;font-weight:600;margin:4px 6px 4px 0}
+.btn.alt{background:#e5e7eb;color:var(--ink)}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.bar{height:8px;background:#e5e7eb;border-radius:6px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.top{display:flex;justify-content:space-between;font-size:.9rem;color:var(--mut);margin:6px 0}
+.q{font-size:1.1rem;font-weight:600;margin:10px 0}
+.opt{display:flex;gap:10px;width:100%;text-align:left;font:inherit;background:#fff;border:2px solid var(--line);border-radius:10px;padding:11px 12px;margin:8px 0;cursor:pointer;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt b{min-width:1.6em;color:var(--blue)}
+.opt.ok{border-color:var(--green);background:var(--gbg)}
+.opt.no{border-color:var(--red);background:var(--rbg)}
+.opt:disabled{cursor:default}
+.fb{border-radius:12px;padding:14px;margin-top:14px}
+.fb.good{background:var(--gbg);border-left:6px solid var(--green)}
+.fb.bad{background:#fff7ed;border-left:6px solid var(--red)}
+.fb h3{margin:0 0 6px;font-size:1.05rem}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+.box h4{margin:0 0 4px;font-size:.95rem;color:var(--blue)}
+.wrongbox{border-color:#fca5a5;background:#fef2f2}
+.wrongbox h4{color:var(--red)}
+.warn{background:#fef3c7;border:1px solid #f59e0b;border-radius:10px;padding:8px 12px;margin:10px 0;font-size:.92rem}
+.fig{width:100%;max-width:460px;height:auto;display:block;margin:8px auto;background:#fff;border:1px solid var(--line);border-radius:10px}
+.cap{text-align:center;font-size:.8rem;color:var(--mut);margin:-2px 0 6px}
+.steps{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.steps div{background:#eff6ff;border-radius:8px;padding:7px 10px}
+.steps div:before{content:"Bước " counter(s) ": ";counter-increment:s;font-weight:700;color:var(--blue)}
+.steps{counter-reset:s}
+.eq{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-end;justify-content:center;margin:8px 0;font-size:1.15rem}
+.eq span{text-align:center}
+.eq small{display:block;font-size:.72rem;font-weight:700;padding:1px 6px;border-radius:6px;color:#fff;margin-top:2px}
+.eq em{font-style:normal;font-weight:700;padding:2px 8px;border-radius:8px;border:2px solid}
+.bars div{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:.9rem}
+.bars i{display:block;height:22px;border-radius:5px}
+.spec{display:flex;margin:8px 0;border-radius:8px;overflow:hidden;font-size:.72rem;text-align:center}
+.spec div{flex:1;padding:8px 2px;color:#fff;font-weight:700;border:2px solid transparent}
+.spec div.hi{border-color:#111;box-shadow:inset 0 0 0 2px #fff}
+.spec div span{display:block;font-weight:400;font-size:.65rem}
+.arrow{text-align:center;font-size:.8rem;color:var(--mut)}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600;color:var(--blue)}
+ul.l{margin:6px 0;padding-left:20px}
+.big{font-size:2.6rem;font-weight:800;margin:0}
+@media(max-width:480px){.q{font-size:1rem}.spec{font-size:.6rem}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+"use strict";
+const C={ink:'#1f2937',blue:'#2563eb',green:'#16a34a',red:'#dc2626',orange:'#d97706',purple:'#7c3aed',grey:'#9ca3af'};
+const PI=Math.PI;
+
+/* ---------- vẽ đồ thị tổng quát (SVG) ---------- */
+function plot(s){
+  const W=s.w||440,H=s.h||230,L=52,R=18,T=18,B=40;
+  const [x0,x1]=s.xr,[y0,y1]=s.yr;
+  const X=x=>L+(x-x0)/(x1-x0)*(W-L-R), Y=y=>T+(y1-y)/(y1-y0)*(H-T-B);
+  let o=`<svg viewBox="0 0 ${W} ${H}" class="fig" role="img" aria-label="${s.alt||'đồ thị'}"><defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`;
+  const ax=Y(Math.min(Math.max(0,y0),y1)), ay=(x0<0&&x1>0)?X(0):L;
+  (s.yt||[]).forEach(t=>{o+=`<line x1="${L}" x2="${W-R}" y1="${Y(t.v)}" y2="${Y(t.v)}" stroke="#e5e7eb"/><text x="${L-6}" y="${Y(t.v)+4}" text-anchor="end" font-size="11" fill="#4b5563">${t.l??t.v}</text>`});
+  (s.xt||[]).forEach(t=>{o+=`<line x1="${X(t.v)}" x2="${X(t.v)}" y1="${T}" y2="${H-B}" stroke="#e5e7eb"/><text x="${X(t.v)}" y="${H-B+14}" text-anchor="middle" font-size="11" fill="#4b5563">${t.l??t.v}</text>`});
+  o+=`<line x1="${L}" x2="${W-R}" y1="${ax}" y2="${ax}" stroke="#374151" stroke-width="1.5"/><line x1="${ay}" x2="${ay}" y1="${T}" y2="${H-B}" stroke="#374151" stroke-width="1.5"/>`;
+  if(s.xl)o+=`<text x="${W-R}" y="${H-6}" text-anchor="end" font-size="12" font-weight="700">${s.xl}</text>`;
+  if(s.yl)o+=`<text x="${L+6}" y="${T+2}" font-size="12" font-weight="700">${s.yl}</text>`;
+  (s.cv||[]).forEach(c=>{const a=c.from??x0,b=c.to??x1,N=320;let p='';for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;p+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(c.f(x)).toFixed(1)}
+    o+=`<path d="${p}" fill="none" stroke="${c.c||C.blue}" stroke-width="2.4" ${c.dash?'stroke-dasharray="6 4"':''}/>`});
+  (s.an||[]).forEach(a=>{const col=a.c||C.red;
+    if(a.k=='h')o+=`<line x1="${L}" x2="${X(a.to??x1)}" y1="${Y(a.y)}" y2="${Y(a.y)}" stroke="${col}" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${X(a.to??x1)-4}" y="${Y(a.y)+(a.dy??-5)}" text-anchor="end" font-size="12" font-weight="700" fill="${col}">${a.l||''}</text>`;
+    if(a.k=='v')o+=`<line x1="${X(a.x)}" x2="${X(a.x)}" y1="${T}" y2="${H-B}" stroke="${col}" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${X(a.x)+4}" y="${T+12}" font-size="12" font-weight="700" fill="${col}">${a.l||''}</text>`;
+    if(a.k=='dot')o+=`<circle cx="${X(a.x)}" cy="${Y(a.y)}" r="5" fill="${col}"/>`+(a.l?`<text x="${X(a.x)+(a.dx??8)}" y="${Y(a.y)+(a.dy??-8)}" font-size="12" font-weight="700" fill="${col}" text-anchor="${a.anc||'start'}">${a.l}</text>`:'');
+    if(a.k=='txt')o+=`<text x="${X(a.x)}" y="${Y(a.y)}" font-size="${a.fs||12}" font-weight="700" fill="${col}" text-anchor="${a.anc||'middle'}">${a.l}</text>`;
+    if(a.k=='dim')o+=`<line x1="${X(a.x1)}" x2="${X(a.x2)}" y1="${Y(a.y)}" y2="${Y(a.y)}" stroke="${col}" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="${(X(a.x1)+X(a.x2))/2}" y="${Y(a.y)+(a.dy??-6)}" text-anchor="middle" font-size="12" font-weight="700" fill="${col}">${a.l||''}</text>`;
+  });
+  return o+'</svg>';
+}
+const cap=t=>`<div class="cap">${t}</div>`;
+const sin=Math.sin,cos=Math.cos;
+
+/* ---------- các hình minh hoạ khác ---------- */
+function vSpring(){
+  let o=`<svg viewBox="0 0 440 170" class="fig" role="img" aria-label="Con lắc lò xo: li độ và biên độ"><defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`;
+  o+=`<line x1="24" y1="30" x2="24" y2="100" stroke="#374151" stroke-width="5"/><line x1="24" y1="100" x2="420" y2="100" stroke="#374151" stroke-width="2"/>`;
+  o+=`<path d="M24 78 l30 0 l8 -10 l12 20 l12 -20 l12 20 l12 -20 l8 10 l30 0" fill="none" stroke="#6b7280" stroke-width="2"/>`;
+  o+=`<rect x="200" y="62" width="40" height="38" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2"/><text x="220" y="86" text-anchor="middle" font-size="13" font-weight="700">m</text>`;
+  [[110,'−A','biên âm'],[330,'+A','biên dương']].forEach(([x,l,n])=>{o+=`<rect x="${x}" y="62" width="40" height="38" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="4 3"/><text x="${x+20}" y="118" text-anchor="middle" font-size="13" font-weight="700" fill="${C.red}">${l}</text><text x="${x+20}" y="132" text-anchor="middle" font-size="11" fill="#4b5563">${n}</text>`});
+  o+=`<text x="220" y="118" text-anchor="middle" font-size="13" font-weight="700" fill="${C.green}">O</text><text x="220" y="132" text-anchor="middle" font-size="11" fill="#4b5563">vị trí cân bằng</text>`;
+  o+=`<line x1="220" y1="50" x2="350" y2="50" stroke="${C.red}" stroke-width="2" marker-end="url(#ar)"/><text x="285" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="${C.red}">biên độ A = độ lệch LỚN NHẤT</text>`;
+  o+=`<line x1="220" y1="154" x2="268" y2="154" stroke="${C.blue}" stroke-width="2" marker-end="url(#ar)"/><text x="276" y="158" font-size="12" fill="${C.blue}" font-weight="700">li độ x (độ lệch lúc này)</text>`;
+  return o+'</svg>';
+}
+function vBack(){
+  return `<svg viewBox="0 0 440 150" class="fig" role="img" aria-label="Dao động và chuyển động thẳng đều"><defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+  <text x="10" y="20" font-size="13" font-weight="700" fill="${C.green}">✔ Dao động: qua lại quanh một vị trí cân bằng</text>
+  <line x1="90" y1="50" x2="350" y2="50" stroke="${C.green}" stroke-width="3" marker-start="url(#ar)" marker-end="url(#ar)"/><circle cx="220" cy="50" r="7" fill="${C.green}"/><text x="220" y="75" text-anchor="middle" font-size="11">vị trí cân bằng</text>
+  <text x="10" y="102" font-size="13" font-weight="700" fill="${C.red}">✘ Không phải dao động: đi một chiều, không quay lại</text>
+  <line x1="40" y1="128" x2="400" y2="128" stroke="${C.red}" stroke-width="3" marker-end="url(#ar)"/><text x="40" y="118" font-size="11">ô tô →  →  →  (không có vị trí cân bằng)</text></svg>`;
+}
+function vEq(items,note){
+  let o='<div class="eq">';
+  items.forEach(i=>{ if(i.d){o+=`<span><em style="border-color:${i.c};color:${i.c}">${i.t}</em><small style="background:${i.c}">${i.d}</small></span>`} else o+=`<span>${i.t}</span>`});
+  return o+'</div>'+(note?`<div class="cap">${note}</div>`:'');
+}
+function vCircle(deg,txt){
+  const cx=100,cy=105,r=75,a=deg*PI/180,px=cx+r*cos(a),py=cy-r*sin(a);
+  return `<svg viewBox="0 0 440 210" class="fig" role="img" aria-label="Đường tròn lượng giác"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#f8fafc" stroke="#9ca3af"/><line x1="15" y1="${cy}" x2="190" y2="${cy}" stroke="#374151"/><line x1="${cx}" y1="20" x2="${cx}" y2="190" stroke="#d1d5db"/>
+  <path d="M${cx+22} ${cy} A22 22 0 0 0 ${cx+22*cos(a)} ${cy-22*sin(a)}" fill="none" stroke="${C.orange}" stroke-width="2"/>
+  <line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="${C.blue}" stroke-width="3"/><circle cx="${px}" cy="${py}" r="5" fill="${C.blue}"/>
+  <line x1="${px}" y1="${py}" x2="${px}" y2="${cy}" stroke="${C.red}" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${px}" cy="${cy}" r="5" fill="${C.red}"/>
+  <text x="${cx+26}" y="${cy-8}" font-size="12" fill="${C.orange}" font-weight="700">${deg}°</text>
+  <text x="200" y="60" font-size="13" font-weight="700" fill="${C.blue}">Pha = góc quay</text>
+  ${txt.map((t,i)=>`<text x="200" y="${88+i*24}" font-size="13" font-weight="${i==txt.length-1?800:500}" fill="${i==txt.length-1?C.red:C.ink}">${t}</text>`).join('')}
+  <text x="${px}" y="${cy+16}" text-anchor="middle" font-size="11" fill="${C.red}">hình chiếu = x/A</text></svg>`;
+}
+function vRes(){
+  return plot({xr:[0,2],yr:[0,7.5],xt:[{v:1,l:'f riêng'}],yt:[],xl:'f lực cưỡng bức',yl:'Biên độ A',alt:'Đường cộng hưởng',
+   cv:[{f:r=>1/Math.sqrt((1-r*r)**2+(0.15*r)**2)}],an:[{k:'v',x:1,l:'f cưỡng bức = f riêng',c:C.red},{k:'dot',x:1,y:6.6,l:'CỘNG HƯỞNG: biên độ cực đại',dx:12,dy:-4,c:C.red}]});
+}
+function vDamp(){
+  return plot({xr:[0,10],yr:[-1.2,1.3],xt:[],yt:[],xl:'t',yl:'x',alt:'Dao động tắt dần',
+   cv:[{f:t=>Math.exp(-0.2*t)*cos(2*PI*t)},{f:t=>Math.exp(-0.2*t),c:C.red,dash:1},{f:t=>-Math.exp(-0.2*t),c:C.red,dash:1}],
+   an:[{k:'txt',x:7,y:1.05,l:'biên độ giảm dần → cơ năng giảm dần',c:C.red}]});
+}
+function vEnergy(){
+  return plot({xr:[0,1],yr:[0,1.25],xt:[{v:0.5,l:'T/2'},{v:1,l:'T'}],yt:[{v:1,l:'W'}],xl:'t',yl:'Năng lượng',alt:'Động năng, thế năng, cơ năng',
+   cv:[{f:t=>sin(2*PI*t)**2,c:C.orange},{f:t=>cos(2*PI*t)**2,c:C.green},{f:t=>1,c:C.purple}],
+   an:[{k:'txt',x:0.62,y:1.13,l:'Cơ năng W = const (không đổi)',c:C.purple},{k:'txt',x:0.14,y:0.55,l:'Wđ',c:C.orange,fs:14},{k:'txt',x:0.37,y:0.55,l:'Wt',c:C.green,fs:14}]});
+}
+function vXVA(){
+  return plot({xr:[0,1],yr:[-1.4,1.5],xt:[{v:0.5,l:'T/2'},{v:1,l:'T'}],yt:[],xl:'t',alt:'Li độ, vận tốc, gia tốc',
+   cv:[{f:t=>cos(2*PI*t),c:C.blue},{f:t=>-sin(2*PI*t),c:C.green},{f:t=>-cos(2*PI*t),c:C.red,dash:1}],
+   an:[{k:'txt',x:0.07,y:1.25,l:'x (cos)',c:C.blue},{k:'txt',x:0.45,y:1.1,l:'v (−sin): sớm pha π/2 so với x',c:C.green},{k:'txt',x:0.62,y:-1.25,l:'a (−cos): ngược pha với x',c:C.red}]});
+}
+function vWT(mode){
+  let o=`<svg viewBox="0 0 440 ${mode=='both'?250:135}" class="fig" role="img" aria-label="Sóng ngang và sóng dọc"><defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`;
+  let y=0;
+  if(mode!='l'){
+    let p='';for(let x=20;x<=420;x+=4)p+=(x==20?'M':'L')+x+' '+(62-22*sin((x-20)/40*PI*1.0)).toFixed(1);
+    o+=`<text x="10" y="16" font-size="13" font-weight="700" fill="${C.blue}">SÓNG NGANG</text><path d="${p}" fill="none" stroke="${C.blue}" stroke-width="2.5"/>
+    <line x1="270" y1="100" x2="410" y2="100" stroke="${C.red}" stroke-width="3" marker-end="url(#ar)"/><text x="340" y="120" text-anchor="middle" font-size="11" fill="${C.red}" font-weight="700">phương truyền sóng →</text>
+    <line x1="102" y1="40" x2="102" y2="88" stroke="${C.green}" stroke-width="3" marker-start="url(#ar)" marker-end="url(#ar)"/><circle cx="102" cy="62" r="5" fill="${C.green}"/><text x="10" y="120" font-size="11" fill="${C.green}" font-weight="700">phần tử dao động ↕ (VUÔNG GÓC)</text>`;
+    y=135;
+  }
+  if(mode!='t'){
+    o+=`<text x="10" y="${y+16}" font-size="13" font-weight="700" fill="${C.blue}">SÓNG DỌC</text>`;
+    for(let i=0;i<34;i++){const x=24+i*11.5+5*sin(i/34*PI*5);o+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y+28}" y2="${y+62}" stroke="${C.blue}" stroke-width="2"/>`}
+    o+=`<line x1="60" y1="${y+78}" x2="110" y2="${y+78}" stroke="${C.green}" stroke-width="3" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="10" y="${y+98}" font-size="11" fill="${C.green}" font-weight="700">phần tử dao động ↔ (TRÙNG phương truyền)</text>
+    <line x1="270" y1="${y+78}" x2="410" y2="${y+78}" stroke="${C.red}" stroke-width="3" marker-end="url(#ar)"/><text x="340" y="${y+98}" text-anchor="middle" font-size="11" fill="${C.red}" font-weight="700">phương truyền sóng →</text>`;
+  }
+  return o+'</svg>';
+}
+function vSpec(hi){
+  const d=[['Tia γ','~10⁻¹² m','#7c3aed'],['Tia X','~10⁻¹⁰ m','#6d28d9'],['Tử ngoại','~10⁻⁸ m','#2563eb'],['Nhìn thấy','~10⁻⁷ m','#16a34a'],['Hồng ngoại','~10⁻⁵ m','#d97706'],['Vi ba','~10⁻² m','#ea580c'],['Vô tuyến','≥ 10⁻¹ m','#b91c1c']];
+  return `<div class="spec">${d.map((x,i)=>`<div class="${hi.includes(i)?'hi':''}" style="background:${x[2]}">${x[0]}<span>${x[1]}</span></div>`).join('')}</div><div class="arrow">← bước sóng NHỎ ········· bước sóng tăng dần ········· bước sóng LỚN →<br>(tần số, năng lượng thì ngược lại: giảm dần)</div>`;
+}
+function vSound(){
+  return `<div class="spec"><div style="background:#0891b2">Hạ âm<span>f &lt; 16 Hz</span></div><div style="background:#16a34a;flex:1.6">Âm nghe được<span>16 Hz → 20 000 Hz</span></div><div style="background:#7c3aed">Siêu âm<span>f &gt; 20 000 Hz</span></div></div><div class="cap">Cả ba đều là SÓNG ÂM (sóng cơ) → đều KHÔNG truyền được trong chân không</div>`;
+}
+function vSpeeds(){
+  return `<div class="bars"><div><span style="width:70px">Rắn (thép)</span><i style="width:75%;background:${C.red}"></i> ~5000 m/s</div><div><span style="width:70px">Lỏng (nước)</span><i style="width:25%;background:${C.orange}"></i> ~1500 m/s</div><div><span style="width:70px">Khí (không khí)</span><i style="width:6%;background:${C.blue}"></i> ~340 m/s</div><div><span style="width:70px">Chân không</span><i style="width:2px;background:#000"></i> sóng cơ KHÔNG truyền được</div></div><div class="cap">Giá trị minh hoạ gần đúng. Quy luật: v<sub>rắn</sub> &gt; v<sub>lỏng</sub> &gt; v<sub>khí</sub></div>`;
+}
+function vLam(lbl){
+  return plot({xr:[0,4],yr:[-1.6,1.6],xt:[],yt:[],xl:'x',yl:'u',alt:'Bước sóng',cv:[{f:x=>sin(2*PI*x)}],
+   an:[{k:'dim',x1:0.25,x2:1.25,y:1.3,l:lbl||'λ: đỉnh → đỉnh kề nhau',c:C.red},{k:'dim',x1:0.25,x2:0.75,y:-1.3,l:'λ/2 (đỉnh → đáy)',c:C.green,dy:16}]});
+}
+function vMedium(){
+  return plot({xr:[0,4],yr:[-1.4,1.4],xt:[],yt:[],xl:'x',alt:'Sóng âm khi sang nước',
+   cv:[{f:x=>sin(2*PI*x*2),c:C.blue},{f:x=>sin(2*PI*x*0.5)+0,c:C.orange}],
+   an:[{k:'txt',x:3.4,y:1.2,l:'Trong KHÔNG KHÍ: λ ngắn',c:C.blue},{k:'txt',x:2.9,y:-1.2,l:'Trong NƯỚC: λ dài hơn (f vẫn y nguyên)',c:C.orange}]})+cap('Hình minh hoạ: tần số không đổi nhưng v tăng nên λ = v/f tăng');
+}
+function vCrests(){
+  const an=[];for(let k=0;k<10;k++)an.push({k:'dot',x:0.25+k,y:1,l:String(k+1),dx:0,dy:-8,anc:'middle',c:C.red});
+  an.push({k:'dim',x1:0.25,x2:9.25,y:-1.25,l:'từ nhô 1 → nhô 10 chỉ có 9 khoảng = 9 chu kì',c:C.blue,dy:-6});
+  return plot({xr:[0,9.8],yr:[-1.6,1.6],xt:[],yt:[],w:480,alt:'10 lần nhô lên',cv:[{f:x=>sin(2*PI*(x-0.0))}],an});
+}
+const SIN=f=>sin(f);
+
+/* ---------- NGÂN HÀNG CÂU HỎI (a = chỉ số đáp án đúng theo thứ tự gốc) ---------- */
+const Q=[
+{id:1,q:'Trong dao động điều hòa, đại lượng nào sau đây được định nghĩa là độ lệch lớn nhất của vật so với vị trí cân bằng?',
+ o:['Li độ.','Biên độ.','Chu kì.','Pha dao động.'],a:[1],
+ why:'<b>Biên độ A</b> chính là độ lệch <b>lớn nhất</b> so với vị trí cân bằng (luôn dương). Từ khoá: “lớn nhất” → biên độ.',
+ bad:{0:'Li độ x là độ lệch <b>tại thời điểm đang xét</b>, thay đổi liên tục từ −A đến +A. Chỉ khi nó đạt giá trị lớn nhất thì mới bằng biên độ.',2:'Chu kì T là <b>thời gian</b> thực hiện một dao động toàn phần (đơn vị giây), không phải độ lệch.',3:'Pha (ωt + φ) là một góc (rad) cho biết trạng thái dao động, không phải độ lệch.'},
+ vis:vSpring()},
+{id:2,q:'Chuyển động nào sau đây không phải là dao động cơ học?',
+ o:['Chuyển động đung đưa của con lắc đồng hồ.','Chuyển động nhấp nhô của phao trên mặt nước.','Chuyển động thẳng đều của một ô tô trên đường.','Chuyển động đung đưa của cành cây khi có gió.'],a:[2],
+ why:'Dao động cơ học là chuyển động <b>qua lại quanh một vị trí cân bằng</b>. Ô tô chạy thẳng đều đi một chiều, không quay lại, không có vị trí cân bằng → không phải dao động.',
+ bad:{0:'Quả lắc đi qua đi lại quanh vị trí thấp nhất → ĐÚNG là dao động nên không phải đáp án.',1:'Phao lên xuống quanh mực nước yên lặng → ĐÚNG là dao động nên không phải đáp án.',3:'Cành cây đung đưa qua lại quanh vị trí đứng yên → ĐÚNG là dao động nên không phải đáp án.'},
+ vis:vBack()},
+{id:3,q:'Phương trình li độ của một vật dao động điều hòa là x = Acos(ωt + φ). Đại lượng (ωt + φ) được gọi là',
+ o:['pha của dao động.','biên độ dao động.','tần số góc của dao động.','li độ của dao động.'],a:[0],
+ why:'(ωt + φ) là <b>pha dao động</b> tại thời điểm t. Pha quyết định li độ x, vận tốc v và gia tốc a tại thời điểm đó. φ là pha ban đầu (lúc t = 0).',
+ bad:{1:'Biên độ là <b>A</b> — hệ số đứng trước cos.',2:'Tần số góc là <b>ω</b> — hệ số đứng trước t, đơn vị rad/s. Cả cụm (ωt + φ) mới là pha.',3:'Li độ là <b>x</b> — cả vế trái của phương trình.'},
+ vis:vEq([{t:'x',d:'li độ',c:C.blue},{t:'='},{t:'A',d:'biên độ',c:C.green},{t:'cos ('},{t:'ω',d:'tần số góc',c:C.orange},{t:'t +'},{t:'φ',d:'pha ban đầu',c:C.purple},{t:')'}],'Cả cụm <b>(ωt + φ)</b> = PHA của dao động')},
+{id:4,q:'Một vật dao động điều hoà trên quỹ đạo thẳng, phát biểu nào sau đây là <b>sai</b> khi nói về vận tốc của vật?',
+ o:['Tốc độ của vật tăng khi vật đi từ vị trí cân bằng về biên âm.','Tốc độ của vật giảm khi vật đi từ vị trí cân bằng về biên dương.','Tốc độ của vật giảm khi đi từ vị trí biên âm sang biên dương.','Tốc độ của vật tăng khi đi từ vị trí biên dương sang biên âm.'],a:[1],
+ warn:'Đáp án B là theo đúng key của file ôn tập. Tuy nhiên theo vật lí, từ VTCB ra biên (cả hai phía) tốc độ đều GIẢM nên phát biểu B nghe có vẻ đúng; câu này có thể bị in nhầm đề. Bạn nên hỏi lại thầy/cô nếu thắc mắc.',
+ why:'Theo key của đề ôn: chọn B. Ghi nhớ quy tắc chắc chắn: <b>VTCB → biên: tốc độ giảm (về 0 ở biên); biên → VTCB: tốc độ tăng (cực đại ở VTCB)</b>, ở cả hai phía.',
+ bad:{0:'Đi từ VTCB ra biên (âm hay dương) thì tốc độ giảm, nên phát biểu này sai về vật lí; nhưng đề ôn không chọn đáp án này.',2:'Từ biên âm sang biên dương tốc độ tăng rồi giảm (nhanh nhất ở giữa), không giảm đều.',3:'Từ biên dương sang biên âm tốc độ giảm rồi tăng, không chỉ “tăng”.'},
+ vis:vXVA()},
+{id:5,q:'Chọn phát biểu đúng khi nói về dao động điều hoà của một vật trong các câu sau.',
+ o:['Vật dao động điều hoà có phương trình li độ là một hàm số bậc hai theo thời gian t.','Vật có tốc độ cực đại khi vật qua vị trí biên.','Vật chuyển động thẳng chậm dần đều khi đi từ vị trí biên về vị trí cân bằng.','Vật có độ lớn gia tốc a tỉ lệ thuận với độ lớn li độ x.'],a:[3],
+ why:'Gia tốc a = −ω²x nên |a| = ω²|x|: <b>độ lớn gia tốc tỉ lệ thuận với độ lớn li độ</b> (đồ thị a–x là đường thẳng qua gốc).',
+ bad:{0:'Li độ là hàm <b>cos (hoặc sin)</b> của t, không phải hàm bậc hai.',1:'Ở biên vật dừng lại đổi chiều nên v = 0. Tốc độ cực đại ở <b>vị trí cân bằng</b>.',2:'Từ biên về VTCB vật chuyển động <b>nhanh dần</b> (tốc độ tăng), và gia tốc luôn thay đổi nên không phải chuyển động “đều”.'},
+ vis:plot({xr:[-1.2,1.2],yr:[-1.3,1.3],xt:[],yt:[],xl:'x',yl:'a',alt:'a theo x',cv:[{f:x=>-x,c:C.red}],an:[{k:'txt',x:0.55,y:-0.85,l:'a = −ω²x (đường thẳng)',c:C.red}]})},
+{id:6,q:'Đồ thị thể hiện sự phụ thuộc của vận tốc vào thời gian là',
+ o:['đường elip.','đường thẳng.','đoạn thẳng nghịch biến đi qua gốc tọa độ.','đường hình sin.'],a:[3],
+ why:'v = −ωAsin(ωt + φ) là hàm sin theo t nên đồ thị v–t là <b>đường hình sin</b>.',
+ bad:{0:'Đường elip là đồ thị của <b>v theo x</b> (hoặc v theo a), không phải v theo t.',1:'Đường thẳng không thể mô tả đại lượng lặp đi lặp lại như vận tốc.',2:'Đoạn thẳng nghịch biến qua gốc là đồ thị <b>a theo x</b> (a = −ω²x).'},
+ vis:vXVA()},
+{id:7,q:'Hình bên là đồ thị biểu diễn sự phụ thuộc của vận tốc v theo thời gian t của một vật dao động điều hòa. Cho biết vận tốc cực đại v<sub>max</sub> có giá trị là bao nhiêu?',
+ fig:plot({xr:[0,0.25],yr:[-7,7],yt:[{v:-5},{v:-2.5},{v:0}],xt:[{v:0.1},{v:0.2}],xl:'t (s)',yl:'v (cm/s)',cv:[{f:t=>-5*sin(2*PI*t/0.4),from:0,to:0.2}]})+cap('Hình vẽ lại theo đề'),
+ o:['v<sub>max</sub> = 5 cm/s','v<sub>max</sub> = − 5 cm/s','v<sub>max</sub> = − 2,5 cm/s','v<sub>max</sub> = 2,5 cm/s'],a:[0],
+ why:'Đồ thị chạm mức thấp nhất −5, nghĩa là độ lớn vận tốc lớn nhất là 5. <b>Vận tốc cực đại v<sub>max</sub> = |v| lớn nhất = ωA, luôn là số dương</b> = 5 cm/s. Dấu “−” chỉ nói vật đang đi theo chiều âm.',
+ bad:{1:'−5 chỉ là vận tốc lúc vật chuyển động theo chiều âm. v<sub>max</sub> là độ lớn cực đại nên không âm.',2:'−2,5 chỉ là vạch chia trên trục tung, không phải đỉnh của đồ thị.',3:'2,5 cũng chỉ là vạch chia, đỉnh đồ thị ở mức 5.'},
+ vis:plot({xr:[0,0.42],yr:[-7,7],yt:[{v:-5},{v:0},{v:5}],xt:[{v:0.1},{v:0.2},{v:0.4}],xl:'t (s)',yl:'v (cm/s)',cv:[{f:t=>-5*sin(2*PI*t/0.4)}],an:[{k:'h',y:5,l:'v = +5 (chiều dương)',c:C.green},{k:'h',y:-5,l:'v = −5 (chiều âm)',c:C.red,dy:14},{k:'txt',x:0.3,y:0.9,l:'|v| lớn nhất = 5 → v_max = 5',c:C.blue}]})},
+{id:8,q:'Vật có đồ thị li độ dao động như hình vẽ. Biên độ dao động của vật là:',
+ fig:plot({xr:[0,0.95],yr:[-3,3],yt:[{v:-2},{v:0},{v:2}],xt:[{v:0.2},{v:0.4},{v:0.6},{v:0.8}],xl:'t (s)',yl:'x (cm)',cv:[{f:t=>-2*sin(2*PI*t/0.4),from:0,to:0.9}]})+cap('Hình vẽ lại theo đề'),
+ o:['A = − 2 cm','A = 4 cm','A = 2 cm','A = − 4 cm'],a:[2],
+ why:'Biên độ là độ lệch lớn nhất so với VTCB: đồ thị chạm 2 và −2 → <b>A = 2 cm</b> (khoảng từ O tới đỉnh).',
+ bad:{0:'Biên độ luôn dương. −2 cm chỉ là li độ ở biên âm.',1:'4 cm là khoảng cách từ đỉnh tới đáy (= 2A), bạn đã tính gấp đôi.',3:'Biên độ không âm; và 4 cm là 2A.'},
+ vis:plot({xr:[0,0.95],yr:[-3.2,3.2],yt:[{v:-2},{v:0},{v:2}],xt:[{v:0.2},{v:0.4}],xl:'t (s)',yl:'x (cm)',cv:[{f:t=>-2*sin(2*PI*t/0.4),from:0,to:0.9}],an:[{k:'h',y:2,l:'A = 2 cm (O → đỉnh)',c:C.green},{k:'h',y:-2,l:'−2 là li độ biên âm',c:C.red,dy:14}]})},
+{id:9,q:'Con lắc đơn dao động điều hoà có đồ thị gia tốc - thời gian như hình vẽ. Phát biểu nào <b>sai</b> khi nói về dao động của con lắc đơn?',
+ fig:plot({xr:[0,2.3],yr:[-100,100],yt:[{v:-80},{v:0},{v:80}],xt:[{v:1,l:'1,0'}],xl:'t (s)',yl:'a (cm/s²)',cv:[{f:t=>80*sin(PI*t),from:0,to:2}]})+cap('Hình vẽ lại theo đề'),
+ o:['Gia tốc cực đại của con lắc là 80 cm/s².','Chu kì dao động của con lắc là 1,0 s.','Tại thời điểm ban đầu, gia tốc của con lắc bằng 0.','Tần số dao động của con lắc là 0,5 Hz.'],a:[1],
+ why:'Từ t = 0 đến t = 1,0 s đồ thị chỉ đi một nửa vòng (lên đỉnh rồi về 0). Phải đi thêm nửa sau (xuống −80 rồi về 0) mới xong 1 chu kì → <b>T = 2 s</b>, nên “T = 1,0 s” là SAI.',
+ bad:{0:'Đỉnh của đồ thị là 80 → a<sub>max</sub> = 80 cm/s². Phát biểu ĐÚNG nên không chọn.',2:'Đồ thị xuất phát từ gốc O nên a(0) = 0. Phát biểu ĐÚNG nên không chọn.',3:'T = 2 s → f = 1/T = 0,5 Hz. Phát biểu ĐÚNG nên không chọn.'},
+ vis:plot({xr:[0,2.3],yr:[-110,110],yt:[{v:-80},{v:0},{v:80}],xt:[{v:1},{v:2}],xl:'t (s)',yl:'a',cv:[{f:t=>80*sin(PI*t),from:0,to:2}],an:[{k:'dim',x1:0,x2:1,y:-95,l:'chỉ là nửa chu kì',c:C.red},{k:'dim',x1:0,x2:2,y:95,l:'T = 2 s (đủ 1 chu kì)',c:C.green,dy:16}]})},
+{id:10,q:'Một vật dao động điều hòa theo phương trình x = Acos(ωt + φ). Vận tốc của vật được tính bằng công thức',
+ o:['v = –ωAsin(ωt + φ).','v = ωAsin(ωt + φ).','v = –ωAcos(ωt + φ).','v = ωAcos(ωt + φ).'],a:[0],
+ why:'Vận tốc là <b>đạo hàm</b> của li độ: v = x′ = −ωA·sin(ωt + φ). Mẹo nhớ: cos → −sin → −cos (x → v → a).',
+ bad:{1:'Thiếu dấu “−”: đạo hàm của cos là −sin.',2:'Sai hàm: v lệch pha π/2 so với x nên phải là sin, không phải cos.',3:'Sai cả dấu lẫn hàm (cos).'},
+ vis:vXVA()},
+{id:11,q:'Phương trình li độ của một vật dao động điều hoà có dạng x = A.cos(ωt + φ). Phương trình gia tốc của vật là',
+ o:['a = ω²Acos(ωt + φ).','a = ωA²cos(ωt + φ).','a = − ω²Acos(ωt + φ).','a = − ωA²cos(ωt + φ).'],a:[2],
+ why:'Gia tốc = đạo hàm của v: a = −ω²A·cos(ωt + φ) = <b>−ω²x</b> (luôn ngược dấu với li độ).',
+ bad:{0:'Thiếu dấu “−”: a luôn ngược chiều với x.',1:'Sai hệ số: phải là ω² nhân A, không phải ω nhân A².',3:'Sai hệ số (ωA²) dù có dấu “−”.'},
+ vis:vEq([{t:'a',d:'gia tốc',c:C.red},{t:'= −'},{t:'ω²',d:'bình phương',c:C.orange},{t:'·'},{t:'x',d:'li độ',c:C.blue}],'a = −ω²x  →  a và x luôn ngược dấu')},
+{id:12,q:'Chất điểm dao động điều hòa với phương trình x = 5cos(10t − π/3) cm. Li độ của chất điểm khi pha dao động bằng 2π/3 rad là',
+ o:['x = 2,5 cm.','x = −2,5 cm.','x = 5 cm.','x = −5 cm.'],a:[1],
+ why:'Đề cho sẵn <b>pha</b> = 2π/3 nên thay thẳng vào cos: x = 5cos(2π/3) = 5·(−1/2) = <b>−2,5 cm</b>. Bẫy: đừng thay 2π/3 vào t nữa!',
+ bad:{0:'Bạn quên rằng cos(2π/3) = −1/2 là số ÂM (góc 120° thuộc góc phần tư thứ II).',2:'x = 5 chỉ khi pha = 0 (cos = 1).',3:'x = −5 chỉ khi pha = π (cos = −1).'},
+ steps:['x = A·cos(pha) với A = 5 cm','pha = 2π/3 (120°) → cos(120°) = −0,5','x = 5 × (−0,5) = −2,5 cm'],
+ vis:vCircle(120,['Pha = 2π/3 = 120°','cos 120° = −0,5','x = 5·(−0,5) = −2,5 cm'])},
+{id:13,q:'Đồ thị li độ - thời gian của vật dao động điều hoà như hình vẽ. Vận tốc cực đại của vật là:',
+ fig:plot({xr:[0,4],yr:[-27,27],yt:[{v:20},{v:0},{v:-20}],xt:[{v:0.5},{v:1.5},{v:2.5},{v:3.5}],xl:'t (s)',yl:'x (cm)',cv:[{f:t=>20*cos(PI*t),from:0,to:3.9}]})+cap('Hình vẽ lại theo đề'),
+ o:['20π cm/s','10π cm/s','40π cm/s','2π cm/s'],a:[0],
+ why:'Đọc đồ thị: A = 20 cm; hai lần qua 0 liên tiếp cách nhau 1 s = T/2 → T = 2 s → ω = 2π/T = π rad/s. Vậy v<sub>max</sub> = ωA = π·20 = <b>20π cm/s</b>.',
+ bad:{1:'10π ứng với A = 10 cm (hoặc dùng T/2 sai). Biên độ đọc trên đồ thị là 20 cm.',2:'40π là 2ωA: bạn đã tính gấp đôi (nhầm chu kì = 1 s hoặc dùng 2A = 40).',3:'2π là ω khi T = 1 s và quên nhân với A.'},
+ steps:['A = 20 cm (đỉnh đồ thị)','T = 2 s (đỉnh → đỉnh cách nhau 2 s)','ω = 2π/T = π rad/s','v_max = ωA = π × 20 = 20π cm/s'],
+ vis:plot({xr:[0,4],yr:[-28,28],yt:[{v:20},{v:0},{v:-20}],xt:[{v:0.5},{v:1.5},{v:2.5},{v:3.5}],xl:'t (s)',yl:'x (cm)',cv:[{f:t=>20*cos(PI*t),from:0,to:3.9}],an:[{k:'dim',x1:0,x2:2,y:-24,l:'T = 2 s',c:C.red},{k:'h',y:20,l:'A = 20 cm',c:C.green}]})},
+{id:14,q:'Đồ thị li độ - thời gian của một vật dao động điều hoà như hình vẽ. Phát biểu nào đúng khi nói về dao động của vật?',
+ fig:plot({xr:[0,6.8],yr:[-10,10],yt:[{v:8},{v:0},{v:-8}],xt:[{v:2},{v:4},{v:6}],xl:'t (s)',yl:'x (cm)',cv:[{f:t=>8*sin(PI*t/2),from:0,to:6}]})+cap('Hình vẽ lại theo đề'),
+ o:['Biên độ dao động của vật là −8 cm.','Chu kì dao động của vật là 4,0 s.','Vận tốc cực đại của vật là 4π cm/s.','Gia tốc cực đại của vật là 32π² cm/s².'],a:[1,2],
+ warn:'File ôn tập không gạch chân đáp án câu này, và theo tính toán thì CẢ B và C đều đúng. Quiz chấp nhận một trong hai.',
+ why:'Từ đồ thị: A = 8 cm; T = 4 s (đồ thị về 0 theo cùng chiều sau 4 s) → ω = π/2 rad/s. Khi đó v<sub>max</sub> = ωA = (π/2)·8 = 4π cm/s và a<sub>max</sub> = ω²A = 2π² cm/s². Vậy B và C đều đúng.',
+ bad:{0:'Biên độ không bao giờ âm; A = 8 cm.',3:'a<sub>max</sub> = ω²A = (π/2)²·8 = 2π² cm/s², không phải 32π².'},
+ steps:['A = 8 cm; T = 4 s','ω = 2π/T = π/2 rad/s','v_max = ωA = 4π cm/s','a_max = ω²A = 2π² cm/s²']},
+{id:15,q:'Một vật dao động điều hoà có đồ thị li độ - thời gian như hình. Chọn phát biểu đúng khi nói về dao động này.',
+ fig:plot({xr:[0,36],yr:[-2.7,2.7],yt:[{v:-2},{v:-1},{v:0},{v:1},{v:2}],xt:[{v:10},{v:20},{v:30}],xl:'t (ms)',yl:'x (cm)',cv:[{f:t=>2*cos(2*PI*t/20-2*PI/3),from:0,to:35}]})+cap('Hình vẽ lại theo đề'),
+ o:['Biên độ của dao động là − 1 cm, chu kì dao động là 20 ms.','Biên độ của dao động là 2 cm, chu kì dao động là 10 ms.','Tại thời điểm ban đầu, vật có li độ − 1 cm và đi theo chiều âm.','Tại thời điểm 10 ms, vật có li độ 1 cm và đi theo chiều âm.'],a:[3],
+ why:'Đồ thị: A = 2 cm, T = 20 ms. Tại t = 10 ms đường cong đang ở độ cao x = 1 cm và <b>đi xuống</b> (li độ giảm) tức là chuyển động theo chiều âm.',
+ bad:{0:'Biên độ không âm (A = 2 cm). Chu kì 20 ms thì đúng nhưng biên độ sai.',1:'Biên độ 2 cm đúng, nhưng chu kì là 20 ms (đỉnh này cách đỉnh sau 20 ms), không phải 10 ms.',2:'Lúc t = 0 li độ −1 cm nhưng đồ thị đang <b>đi lên</b> (li độ tăng) → chiều dương, không phải chiều âm.'},
+ vis:plot({xr:[0,36],yr:[-2.7,2.7],yt:[{v:-1},{v:0},{v:1},{v:2}],xt:[{v:10},{v:20},{v:30}],xl:'t (ms)',yl:'x (cm)',cv:[{f:t=>2*cos(2*PI*t/20-2*PI/3),from:0,to:35}],an:[{k:'dot',x:0,y:-1,l:'t=0: x=−1, đi LÊN (+)',c:C.orange,dy:16,dx:6},{k:'dot',x:10,y:1,l:'t=10: x=1, đi XUỐNG (−)',c:C.red,dx:6,dy:-10}]})},
+{id:16,q:'Một hệ dao động cơ đang thực hiện dao động cưỡng bức. Hiện tượng cộng hưởng xảy ra khi',
+ o:['tần số của lực cưỡng bức lớn hơn tần số dao động riêng của hệ.','chu kì của lực cưỡng bức lớn hơn chu kì dao động riêng của hệ.','tần số của lực cưỡng bức bằng tần số dao động riêng của hệ.','chu kì của lực cưỡng bức nhỏ hơn chu kì dao động riêng của hệ.'],a:[2],
+ why:'Cộng hưởng: <b>tần số lực cưỡng bức = tần số dao động riêng</b> (f = f₀) → biên độ đạt giá trị cực đại.',
+ bad:{0:'Lớn hơn thì không khớp, biên độ không cực đại. Phải BẰNG nhau.',1:'Chu kì lớn hơn → tần số nhỏ hơn tần số riêng, không phải cộng hưởng.',3:'Chu kì nhỏ hơn → tần số lớn hơn tần số riêng, cũng chưa phải cộng hưởng.'},
+ vis:vRes()},
+{id:17,q:'Một vật dao động tắt dần có các đại lượng giảm liên tục theo thời gian là:',
+ o:['biên độ và gia tốc.','li độ và tốc độ.','biên độ và cơ năng.','biên độ và tốc độ.'],a:[2],
+ why:'Do có ma sát/lực cản, vật mất dần năng lượng: <b>biên độ và cơ năng giảm liên tục</b> theo thời gian.',
+ bad:{0:'Biên độ giảm đúng, nhưng gia tốc vẫn lúc tăng lúc giảm, đổi dấu qua lại, không giảm liên tục.',1:'Li độ và tốc độ vẫn dao động lên xuống (có lúc tăng, có lúc giảm).',3:'Tốc độ vẫn lúc nhanh lúc chậm trong mỗi chu kì, chỉ có giá trị cực đại giảm dần.'},
+ vis:vDamp()},
+{id:18,q:'Trong dao động điều hoà của một vật, tập hợp nào sau đây gồm các đại lượng không đổi theo thời gian?',
+ o:['Biên độ, gia tốc.','Vận tốc, li độ.','gia tốc, pha dao động','Chu kì, cơ năng.'],a:[3],
+ why:'Dao động điều hoà (không ma sát) có <b>biên độ, chu kì, tần số, cơ năng không đổi</b>. Còn x, v, a và pha thì biến đổi theo t.',
+ bad:{0:'Biên độ không đổi nhưng gia tốc a = −ω²x thay đổi liên tục.',1:'Cả vận tốc và li độ đều biến thiên theo thời gian.',2:'Gia tốc và pha (ωt + φ) đều thay đổi theo t.'},
+ vis:vEnergy()},
+{id:19,q:'Trường hợp nào sau đây là ví dụ về dao động tắt dần?',
+ o:['Màng loa đang phát nhạc.','Quả lắc của đồng hồ chạy bằng dây cót.','Chiếc võng được người ta đẩy đều đặn theo nhịp.','Dây đàn guitar sau khi gảy một lần rồi để yên.'],a:[3],
+ why:'Dây đàn gảy một lần rồi để yên <b>không được cung cấp thêm năng lượng</b>, mất dần năng lượng do ma sát với không khí → biên độ giảm dần → tắt dần.',
+ bad:{0:'Màng loa được dòng điện biến thiên liên tục tác động → dao động cưỡng bức.',1:'Dây cót liên tục bù năng lượng cho quả lắc → dao động duy trì (không tắt).',2:'Có người đẩy đều đặn → dao động cưỡng bức.'},
+ vis:vDamp()},
+{id:20,q:'Một người xách một xô nước đi trên đường, đi được một lát thì thấy nước trong xô bị sóng sánh rất mạnh. Dao động của nước trong xô lúc này có thể xem là',
+ o:['dao động tự do.','dao động điều hoà.','dao động tắt dần.','dao động cộng hưởng.'],a:[3],
+ why:'Mỗi bước chân tác động lên xô như một lực cưỡng bức tuần hoàn. Khi tần số bước chân <b>trùng tần số riêng</b> của nước trong xô → <b>cộng hưởng</b> → nước sóng sánh rất mạnh.',
+ bad:{0:'Dao động tự do không có lực ngoài tác dụng, còn ở đây có bước chân tác động.',1:'Dao động điều hoà là mô hình lí tưởng, không giải thích được việc biên độ đột ngột rất lớn.',2:'Tắt dần thì biên độ phải giảm; ở đây nước sóng sánh MẠNH LÊN.'},
+ vis:vRes()},
+{id:21,q:'Trường hợp nào sau đây là ví dụ cho hiện tượng cộng hưởng có lợi trong thực tế?',
+ o:['Hộp đàn của nhạc cụ đóng vai trò là hộp cộng hưởng, giúp tăng cường âm thanh phát ra mà vẫn giữ được đặc trưng âm sắc của nhạc cụ.','Các tòa nhà cao tầng tại Mexico rung lắc dữ dội và sụp đổ trong trận động đất lớn vào tháng 9 năm 1985.','Cánh máy bay rung động mạnh khi máy bay di chuyển với tốc độ cao.','Cây cầu rung lắc mạnh khi một đoàn người diễu hành bước đều qua cầu.'],a:[0],
+ why:'Hộp đàn cộng hưởng làm âm to hơn, tạo âm thanh hay → cộng hưởng <b>có lợi</b>. Ba trường hợp còn lại đều gây hại.',
+ bad:{1:'Cộng hưởng làm nhà sụp đổ → <b>có hại</b>.',2:'Cánh máy bay rung mạnh có thể gãy → <b>có hại</b>.',3:'Cầu rung mạnh có thể gãy (nên đoàn người phải đi không đều bước) → <b>có hại</b>.'},
+ vis:vRes()},
+{id:22,q:'Một con lắc lò xo gồm vật nhỏ và lò xo nhẹ có độ cứng k, đang dao động điều hòa. Mốc thế năng tại vị trí cân bằng. Biểu thức thế năng W<sub>t</sub> của con lắc ở li độ x là:',
+ o:['W<sub>t</sub> = 2kx²','W<sub>t</sub> = kx²','W<sub>t</sub> = (½)kx²','W<sub>t</sub> = 2kx'],a:[2],
+ why:'Thế năng đàn hồi của lò xo: <b>W<sub>t</sub> = ½kx²</b>. Nhớ có “một nửa” và x bình phương.',
+ bad:{0:'Sai hệ số: không phải 2 mà là ½.',1:'Thiếu hệ số ½.',3:'Sai cả hệ số lẫn bậc: x phải bình phương.'},
+ vis:vEq([{t:'W<sub>t</sub>',d:'thế năng',c:C.green},{t:'='},{t:'½',d:'một nửa',c:C.red},{t:'k',d:'độ cứng',c:C.orange},{t:'x²',d:'li độ bình phương',c:C.blue}])},
+{id:23,q:'Một vật có khối lượng m dao động điều hòa với biên độ A, tần số góc ω và li độ x. Biểu thức nào sau đây xác định đúng cơ năng của vật?',
+ o:['W = ½mω²x².','W = ½mω²A².','W = ½mv².','W = ½mω²(A² − x²).'],a:[1],
+ why:'Cơ năng là <b>hằng số</b> W = ½mω²A² (= ½kA²). Không chứa x hay v vì chúng đổi theo thời gian.',
+ bad:{0:'½mω²x² chỉ là <b>thế năng</b> W<sub>t</sub> tại li độ x.',2:'½mv² chỉ là <b>động năng</b> W<sub>đ</sub> tại thời điểm đó.',3:'½mω²(A² − x²) cũng là <b>động năng</b> (vì W − W<sub>t</sub>).'},
+ vis:vEnergy()},
+{id:24,q:'Con lắc lò xo có khối lượng của vật treo m đang dao động điều hoà với tần số góc ω. Tại thời điểm t, vật có vận tốc v thì động năng của vật được xác định bởi công thức',
+ o:['W<sub>đ</sub> = m.v².','W<sub>đ</sub> = 0,5.m.ω².v².','W<sub>đ</sub> = m.ω².v².','W<sub>đ</sub> = 0,5.m.v².'],a:[3],
+ why:'Động năng luôn là <b>W<sub>đ</sub> = ½mv²</b>. Vận tốc v đã “gói” sẵn ω bên trong nên không cần thêm ω.',
+ bad:{0:'Thiếu hệ số ½.',1:'Không có ω² thêm vào: v đã chứa ω (v = ωA sin…).',2:'Thiếu ½ và thừa ω².'},
+ vis:vEq([{t:'W<sub>đ</sub>',d:'động năng',c:C.orange},{t:'='},{t:'½',d:'một nửa',c:C.red},{t:'m',d:'khối lượng',c:C.green},{t:'v²',d:'vận tốc bình phương',c:C.blue}])},
+{id:25,q:'Một vật có khối lượng 400 g dao động điều hoà có đồ thị động năng như hình vẽ. Tại thời điểm ban đầu vật đang chuyển động theo chiều dương, lấy π² = 10. Phát biểu nào đúng?',
+ fig:plot({xr:[0,0.55],yr:[0,0.026],yt:[{v:0.015},{v:0.02}],xt:[{v:1/6,l:'1/6'}],xl:'t (s)',yl:'Wđ (J)',cv:[{f:t=>0.02*sin(4*PI*t-2*PI/3)**2}]})+cap('Hình vẽ lại theo đề'),
+ o:['Tại thời điểm ban đầu, vật có động năng là 0,02 J','Động năng của vật biến thiên điều hoà với chu kì 1/6 s.','Cơ năng của vật là 0,02 J.','Tại thời điểm 2/3 s, vật có động năng là 0,015 J.'],a:[2],
+ why:'Động năng cực đại (đỉnh đồ thị) = <b>cơ năng</b> = 0,02 J. Vì tại VTCB thế năng bằng 0 nên toàn bộ cơ năng là động năng.',
+ bad:{0:'Lúc t = 0 đồ thị cắt trục tung ở mức <b>0,015 J</b>, không phải 0,02 J.',1:'1/6 s chỉ là thời điểm động năng về 0 lần đầu (không phải chu kì). Động năng có chu kì T/2 = 0,25 s.',3:'Từ đồ thị: W<sub>đ</sub> = 0,015 = ¾W → x = −A/2 và đi theo chiều +. Mất T/3 = 1/6 s để tới biên → T = 0,5 s. Sau 2/3 s = T + T/3 vật ở biên dương (x = A) nên W<sub>đ</sub> = 0, không phải 0,015 J.'},
+ vis:plot({xr:[0,0.55],yr:[0,0.026],yt:[{v:0.015},{v:0.02}],xt:[{v:1/6,l:'1/6'}],xl:'t (s)',yl:'Wđ (J)',cv:[{f:t=>0.02*sin(4*PI*t-2*PI/3)**2}],an:[{k:'h',y:0.02,l:'Wđ max = W = 0,02 J',c:C.green,to:0.55},{k:'dot',x:0,y:0.015,l:'t=0: 0,015 J',c:C.red,dx:8,dy:12}]})},
+{id:26,q:'Đồ thị biểu diễn mối liên hệ giữa động năng và vận tốc của vật dao động điều hoà được biểu diễn như hình vẽ. Cơ năng của vật dao động là',
+ fig:plot({xr:[-72,72],yr:[0,235],yt:[{v:200}],xt:[{v:62.83,l:'20π'}],xl:'v (cm/s)',yl:'Wđ (mJ)',cv:[{f:v=>200*(v/(20*PI))**2,from:-62.83,to:62.83}]})+cap('Hình vẽ lại theo đề (Wđ tính bằng mJ)'),
+ o:['200 J.','20π J.','200 mJ.','20π mJ.'],a:[2],
+ why:'Đầu mút của đồ thị ứng với vận tốc lớn nhất (v = 20π cm/s) lúc vật ở VTCB, khi đó động năng cực đại = cơ năng = <b>200 mJ</b>. Chú ý đơn vị trục tung là <b>mJ</b>.',
+ bad:{0:'200 mJ chứ không phải 200 J (nhầm đơn vị: 1 J = 1000 mJ).',1:'20π là giá trị trên trục <b>vận tốc</b> (cm/s), không phải năng lượng.',3:'Lại lấy số 20π của trục hoành (vận tốc) làm năng lượng.'},
+ vis:plot({xr:[-72,72],yr:[0,235],yt:[{v:200}],xt:[{v:62.83,l:'20π'}],xl:'v',yl:'Wđ (mJ)',cv:[{f:v=>200*(v/(20*PI))**2,from:-62.83,to:62.83}],an:[{k:'h',y:200,l:'W = Wđ max = 200 mJ',c:C.green,to:62.83},{k:'dot',x:62.83,y:200,l:'v max',c:C.red,dx:-6,dy:18,anc:'end'}]})},
+{id:27,q:'Đồ thị biểu diễn sự biến thiên động năng của một vật dao động điều hòa cho ở hình vẽ bên. Cho biết thế năng của vật có giá trị bao nhiêu nếu động năng của vật có giá trị là 20 mJ.',
+ fig:plot({xr:[0,0.36],yr:[0,48],yt:[{v:20},{v:40}],xt:[{v:1/16,l:'1/16'}],xl:'t (s)',yl:'Wđ (mJ)',cv:[{f:t=>20+20*cos(2*PI*(t-1/16)/0.25),from:0,to:0.34}]})+cap('Hình vẽ lại theo đề (minh hoạ)'),
+ o:['W<sub>t</sub> = 20 mJ','W<sub>t</sub> = 40 mJ','W<sub>t</sub> = 0 mJ','W<sub>t</sub> = 10 mJ'],a:[0],
+ why:'Động năng lớn nhất = 40 mJ = cơ năng W. Khi W<sub>đ</sub> = 20 mJ thì <b>W<sub>t</sub> = W − W<sub>đ</sub> = 40 − 20 = 20 mJ</b>.',
+ bad:{1:'40 mJ là cơ năng (tổng), không phải thế năng. Thế năng + động năng mới bằng 40.',2:'W<sub>t</sub> = 0 thì động năng phải bằng cơ năng 40, nhưng đề cho 20.',3:'Không có phép tính nào cho 10 mJ; phải lấy 40 − 20.'},
+ steps:['Từ đồ thị: W = W_đ max = 40 mJ','Đề cho W_đ = 20 mJ','W_t = W − W_đ = 40 − 20 = 20 mJ'],
+ vis:plot({xr:[0,0.36],yr:[0,48],yt:[{v:20},{v:40}],xt:[],xl:'t',yl:'Wđ (mJ)',cv:[{f:t=>20+20*cos(2*PI*(t-1/16)/0.25),from:0,to:0.34}],an:[{k:'h',y:40,l:'W = 40 mJ',c:C.purple},{k:'h',y:20,l:'Wđ = 20 → Wt = 20',c:C.red,dy:14}]})},
+{id:28,q:'Sóng ngang là sóng có phương dao động',
+ o:['Vuông góc với phương truyền sóng.','Nằm ngang.','Thẳng đứng.','Trùng với phương truyền sóng.'],a:[0],
+ why:'Sóng ngang: các phần tử dao động theo phương <b>vuông góc</b> với phương truyền sóng.',
+ bad:{1:'“Nằm ngang” không phải định nghĩa. Phương truyền có thể là bất kì, quan trọng là mối quan hệ với phương dao động.',2:'“Thẳng đứng” cũng chỉ là một trường hợp riêng, không phải định nghĩa.',3:'Phương dao động <b>trùng</b> phương truyền là <b>sóng dọc</b>.'},
+ vis:vWT('both')},
+{id:29,q:'Phát biểu nào sau đây <b>không đúng</b> khi nói về sóng cơ lan truyền trong không gian?',
+ o:['Sóng cơ lan truyền được trong môi trường rắn, lỏng, khí và chân không.','Sóng dọc có phương truyền sóng trùng với phương dao động của phần tử vật chất.','Sóng ngang lan truyền được trong chất rắn và bề mặt chất lỏng.','Sóng cơ lan truyền trong không khí là sóng dọc.'],a:[0],
+ why:'Sóng cơ cần môi trường vật chất đàn hồi nên <b>KHÔNG truyền được trong chân không</b>. Vì vậy phát biểu A sai.',
+ bad:{1:'Đúng: sóng dọc có phương dao động trùng phương truyền. Không chọn.',2:'Đúng: sóng ngang chỉ truyền trong chất rắn và trên mặt chất lỏng. Không chọn.',3:'Đúng: trong chất khí chỉ truyền được sóng dọc. Không chọn.'},
+ vis:vWT('both')},
+{id:30,q:'Bước sóng là gì?',
+ o:['Là khoảng cách giữa hai phần tử sóng gần nhau nhất trên phương truyền sóng dao động cùng pha.','Là quãng đường mà mỗi phần tử của môi trường sóng đi được trong 1 giây.','Là khoảng cách giữa hai phần tử sóng gần nhau nhất trên phương truyền sóng dao động ngược pha.','Là quãng đường mà mỗi phần tử của môi trường sóng đi được trong một chu kì.'],a:[0],
+ why:'<b>Bước sóng λ</b> = khoảng cách giữa hai phần tử gần nhau nhất trên phương truyền sóng mà <b>dao động cùng pha</b> (cũng là quãng đường <i>sóng</i> truyền được trong 1 chu kì: λ = vT).',
+ bad:{1:'Phần tử môi trường chỉ dao động tại chỗ, không chạy theo sóng. “Quãng đường sóng truyền trong 1 giây” là <b>tốc độ truyền sóng</b> v.',2:'Hai phần tử gần nhất dao động <b>ngược pha</b> cách nhau λ/2, không phải λ.',3:'Trong 1 chu kì mỗi phần tử chỉ đi quãng đường 4A tại chỗ. Cái đi được λ trong 1 chu kì là <b>sóng</b> chứ không phải phần tử.'},
+ vis:vLam()},
+{id:31,q:'Khi một sóng cơ lan truyền từ môi trường này sang môi trường khác thì đại lượng vật lí không thay đổi theo thời gian là',
+ o:['cường độ sóng.','bước sóng.','biên độ sóng.','tần số sóng.'],a:[3],
+ why:'<b>Tần số do nguồn quyết định</b>, nên không đổi khi sóng sang môi trường khác. Tốc độ, bước sóng thì đổi.',
+ bad:{0:'Cường độ sóng đổi do hấp thụ, phản xạ ở mặt phân cách.',1:'λ = v/f. Môi trường đổi → v đổi → λ đổi.',2:'Biên độ đổi do một phần năng lượng bị phản xạ/hấp thụ.'},
+ vis:vEq([{t:'f',d:'KHÔNG đổi',c:C.green},{t:'v',d:'đổi',c:C.red},{t:'λ = v/f',d:'đổi',c:C.red}],'Sang môi trường mới: giữ f, còn v và λ thay đổi')},
+{id:32,q:'Sóng cơ lan truyền trong môi trường đàn hồi với tốc độ v không đổi, khi tăng tần số sóng lên 2 lần thì bước sóng',
+ o:['tăng 2 lần.','tăng 1,5 lần.','không đổi.','giảm 2 lần.'],a:[3],
+ why:'λ = v/f. v không đổi, f tăng 2 → λ <b>giảm 2 lần</b> (tỉ lệ nghịch).',
+ bad:{0:'Nhầm sang tỉ lệ thuận. Công thức là λ = v/f nên f tăng thì λ giảm.',1:'Không có cơ sở tính toán nào cho 1,5 lần.',2:'λ chỉ không đổi nếu f cũng không đổi. Ở đây f tăng nên λ phải đổi.'},
+ steps:['λ = v/f','f mới = 2f, v giữ nguyên','λ mới = v/(2f) = λ/2 → giảm 2 lần'],
+ vis:plot({xr:[0,3],yr:[-1.5,1.5],xt:[],yt:[],xl:'x',alt:'f gấp đôi',cv:[{f:x=>sin(2*PI*x),c:C.blue},{f:x=>sin(4*PI*x),c:C.orange}],an:[{k:'txt',x:2.4,y:1.3,l:'f: sóng thưa (λ dài)',c:C.blue},{k:'txt',x:2.2,y:-1.3,l:'2f: sóng dày (λ ngắn một nửa)',c:C.orange}]})},
+{id:33,q:'Hình dưới là đồ thị li độ - khoảng cách của một sóng truyền dọc theo phương Ox tại một thời điểm xác định. Bước sóng của sóng là:',
+ fig:plot({xr:[0,20],yr:[-4.3,4.3],yt:[{v:3,l:'3,0'},{v:0},{v:-3,l:'−3,0'}],xt:[],xl:'x (cm)',yl:'u (cm)',cv:[{f:x=>-3*sin(2*PI*x/8)}],an:[{k:'dim',x1:10,x2:18,y:-3.8,l:'8,0 cm',c:C.ink,dy:-5}]})+cap('Hình vẽ lại theo đề: 8,0 cm là khoảng cách giữa hai ĐÁY kề nhau'),
+ o:['8 cm.','4 cm.','12cm.','16cm.'],a:[0],
+ why:'Hai đáy (hoặc hai đỉnh) <b>liên tiếp</b> cách nhau đúng <b>một bước sóng</b> → λ = 8 cm.',
+ bad:{1:'4 cm là λ/2 (khoảng cách từ một đỉnh tới đáy kề nó).',2:'12 cm = 1,5λ; không có cơ sở.',3:'16 cm = 2λ (khoảng cách giữa hai đáy cách nhau một đáy).'},
+ vis:plot({xr:[0,20],yr:[-4.3,4.3],yt:[{v:3},{v:0},{v:-3}],xt:[],xl:'x (cm)',yl:'u',cv:[{f:x=>-3*sin(2*PI*x/8)}],an:[{k:'dim',x1:10,x2:18,y:-3.8,l:'λ = 8 cm',c:C.green,dy:-5},{k:'dim',x1:6,x2:10,y:3.8,l:'λ/2 = 4 cm',c:C.red,dy:-5}]})},
+{id:34,q:'Khi một sóng âm truyền từ không khí sang nước thì',
+ o:['vận tốc truyền sóng giảm.','bước sóng tăng.','chu kì dao động giảm.','tần số dao động tăng.'],a:[1],
+ why:'Tần số (và chu kì) không đổi. Sóng truyền vào nước (môi trường đặc hơn) thì <b>tốc độ tăng</b> → λ = v/f <b>tăng</b>.',
+ bad:{0:'Âm truyền nhanh hơn trong nước (~1500 m/s) so với trong không khí (~340 m/s), nên tốc độ tăng chứ không giảm.',2:'Chu kì T = 1/f do nguồn quyết định, không đổi.',3:'Tần số do nguồn quyết định, không đổi khi sang môi trường khác.'},
+ vis:vMedium()},
+{id:35,q:'Thứ tự giảm dần của tốc độ lan truyền sóng cơ qua các môi trường là',
+ o:['v<sub>rắn</sub>, v<sub>lỏng</sub>, v<sub>khí</sub>.','v<sub>chân không</sub>, v<sub>rắn</sub>, v<sub>lỏng</sub>, v<sub>khí</sub>.','v<sub>khí</sub>, v<sub>lỏng</sub>, v<sub>rắn</sub>.','v<sub>khí</sub>, v<sub>rắn</sub>, v<sub>lỏng</sub>.'],a:[0],
+ why:'Sóng cơ truyền nhanh nhất trong <b>rắn</b>, rồi <b>lỏng</b>, chậm nhất trong <b>khí</b>: v<sub>rắn</sub> &gt; v<sub>lỏng</sub> &gt; v<sub>khí</sub>.',
+ bad:{1:'Sóng cơ không truyền được trong chân không nên không có “v<sub>chân không</sub>” trong dãy này.',2:'Đây là thứ tự <b>tăng dần</b>, đề hỏi giảm dần.',3:'Sắp xếp lộn xộn: khí không thể ở đầu dãy giảm dần, và rắn phải nhanh hơn lỏng.'},
+ vis:vSpeeds()},
+{id:36,q:'Với một sóng nhất định, tốc độ truyền sóng phụ thuộc vào',
+ o:['môi trường truyền sóng.','bước sóng.','tần số dao động.','năng lượng sóng.'],a:[0],
+ why:'Tốc độ truyền sóng chỉ phụ thuộc <b>bản chất (tính chất) của môi trường</b> truyền sóng.',
+ bad:{1:'Bước sóng là hệ quả: λ = v/f, không quyết định v.',2:'Tần số do nguồn quyết định, không làm đổi tốc độ trong cùng môi trường.',3:'Năng lượng sóng không quyết định tốc độ.'},
+ vis:vEq([{t:'v',d:'do MÔI TRƯỜNG',c:C.red},{t:'f',d:'do NGUỒN',c:C.green},{t:'λ = v/f',d:'hệ quả',c:C.blue}])},
+{id:37,q:'Một người quan sát một chiếc phao trên mặt biển thì thấy nó nhô lên cao 10 lần trong 18 s. Chu kì sóng là bao nhiêu:',
+ o:['1,8 s','0,18 s','1 s','2 s'],a:[3],
+ why:'<b>Bẫy đếm:</b> nhô lên 10 lần chỉ có <b>9 khoảng</b> (9 chu kì) chứ không phải 10. T = 18/9 = <b>2 s</b>.',
+ bad:{0:'Bạn chia 18 cho 10. Thực tế 10 lần nhô lên ứng với 9 chu kì.',1:'0,18 s do tính sai thêm một bậc 10.',2:'1 s không khớp phép tính nào: 18/9 = 2.'},
+ steps:['10 lần nhô lên → có 10 − 1 = 9 chu kì','9T = 18 s','T = 18/9 = 2 s'],
+ vis:vCrests()},
+{id:38,q:'Một sóng cơ có tần số 5 Hz truyền trong môi trường với tốc độ 2 m/s. Khoảng cách giữa hai đỉnh sóng liên tiếp theo phương truyền sóng là',
+ o:['0,1 m.','0,4 m.','2,5 m.','10 m.'],a:[1],
+ why:'Hai đỉnh liên tiếp cách nhau một bước sóng: λ = v/f = 2/5 = <b>0,4 m</b>.',
+ bad:{0:'Không khớp phép tính nào (đáp án đúng là 2/5 = 0,4).',2:'2,5 = f/v: bạn chia ngược. Phải lấy v chia f.',3:'10 = v × f: nhân thay vì chia.'},
+ steps:['Khoảng cách hai đỉnh liên tiếp = λ','λ = v/f = 2/5','λ = 0,4 m'],
+ vis:vLam('λ = 0,4 m')},
+{id:39,q:'Sóng âm có tần số 200 Hz đang lan truyền trong không khí với tốc độ 340 m/s. Bước sóng của sóng âm có giá trị là',
+ o:['1,7 m.','0,6 m.','1,2 m.','3,4 m.'],a:[0],
+ why:'λ = v/f = 340/200 = <b>1,7 m</b>.',
+ bad:{1:'Không khớp phép tính: 340/200 = 1,7.',2:'Không khớp phép tính.',3:'3,4 = 340/100: dùng nhầm tần số 100 Hz.'},
+ steps:['λ = v/f','λ = 340/200','λ = 1,7 m'],
+ vis:vLam('λ = 1,7 m')},
+{id:40,q:'Khi nói về sóng âm, phát biểu nào sau đây <b>sai</b>?',
+ o:['Sóng âm không truyền được trong chân không.','Sóng âm có tần số lớn hơn 20000 Hz gọi là siêu âm.','Sóng âm truyền được trong chân không.','Sóng âm có tần số nhỏ hơn 16 Hz gọi là hạ âm.'],a:[2],
+ why:'Sóng âm là sóng cơ nên <b>không truyền được trong chân không</b>. Phát biểu “truyền được trong chân không” là SAI.',
+ bad:{0:'Đúng nên không chọn.',1:'Đúng: f &gt; 20 000 Hz là siêu âm. Không chọn.',3:'Đúng: f &lt; 16 Hz là hạ âm. Không chọn.'},
+ vis:vSound()},
+{id:41,q:'Tần số của sóng âm được định nghĩa là',
+ o:['số các ngọn sóng đi qua một điểm đang xét trong một đơn vị thời gian.','khoảng thời gian để hai ngọn sóng liên tiếp chạy qua một điểm đang xét.','khoảng cách giữa hai điểm gần nhau nhất trên phương truyền sóng dao động cùng pha.','tốc độ lan truyền dao động âm trong môi trường đàn hồi.'],a:[0],
+ why:'<b>Tần số f</b> = số ngọn sóng đi qua một điểm trong 1 đơn vị thời gian (đơn vị Hz).',
+ bad:{1:'Đó là <b>chu kì</b> T.',2:'Đó là <b>bước sóng</b> λ.',3:'Đó là <b>tốc độ truyền sóng</b> v.'},
+ vis:vEq([{t:'f',d:'tần số: số ngọn sóng / giây',c:C.green},{t:'T = 1/f',d:'chu kì',c:C.blue},{t:'λ',d:'bước sóng',c:C.orange},{t:'v',d:'tốc độ',c:C.red}])},
+{id:42,q:'Phát biểu nào sau đây là <b>đúng</b> khi nói về tần số của sóng âm?',
+ o:['Tần số của sóng âm là số dao động mà nguồn âm thực hiện được trong một giây.','Tần số của sóng âm là quãng đường sóng truyền được trong một đơn vị thời gian.','Tần số của sóng âm thay đổi khi sóng truyền từ không khí vào nước.','Tần số của sóng âm là biên độ dao động của các phần tử môi trường tại điểm sóng truyền qua.'],a:[0],
+ why:'Tần số sóng âm = tần số nguồn = số dao động nguồn thực hiện trong 1 giây.',
+ bad:{1:'Quãng đường sóng truyền trong 1 đơn vị thời gian là <b>tốc độ</b> v.',2:'Tần số do nguồn quyết định nên KHÔNG đổi khi sang môi trường khác.',3:'Biên độ là độ lệch cực đại, không liên quan đến tần số.'},
+ vis:vSound()},
+{id:43,q:'Phát biểu nào sau đây đúng về sóng điện từ?',
+ o:['Sóng điện từ là sự lan truyền của điện từ trường biến thiên trong không gian và trong chân không, mọi sóng điện từ đều truyền với cùng tốc độ.','Sóng điện từ là sự lan truyền dao động của các phần tử vật chất và không truyền được trong chân không.','Sóng điện từ chỉ truyền được trong môi trường vật chất và tốc độ truyền luôn bằng nhau trong mọi môi trường.','Sóng điện từ là sóng dọc và các sóng điện từ trong chân không truyền với những tốc độ khác nhau.'],a:[0],
+ why:'Sóng điện từ là điện từ trường lan truyền, <b>truyền được cả trong chân không</b>; trong chân không mọi sóng điện từ có cùng tốc độ c = 3·10⁸ m/s.',
+ bad:{1:'Sóng điện từ truyền được trong chân không và không phải dao động của phần tử vật chất (đó là sóng cơ).',2:'Sóng điện từ truyền được trong chân không và tốc độ phụ thuộc môi trường (nhỏ hơn c trong vật chất).',3:'Sóng điện từ là sóng <b>ngang</b>, và trong chân không có cùng tốc độ c.'},
+ vis:vSpec([])},
+{id:44,q:'Chọn phát biểu <b>sai</b> khi nói về sóng điện từ.',
+ o:['Sóng điện từ là điện từ trường lan truyền trong không gian.','Sóng điện từ khi truyền trong chân không có vận tốc là 3.10⁸ m/s.','Sóng điện từ lan truyền trong không gian là sóng dọc.','Sóng điện từ lan truyền được trong chân không.'],a:[2],
+ why:'Sóng điện từ là sóng <b>ngang</b> (véc-tơ điện trường và từ trường vuông góc với phương truyền), nên “sóng dọc” là SAI.',
+ bad:{0:'Đúng nên không chọn.',1:'Đúng: c = 3·10⁸ m/s. Không chọn.',3:'Đúng: truyền được trong chân không. Không chọn.'},
+ vis:vWT('t')},
+{id:45,q:'Mặt trời phát ra được những loại nào trong thang sóng điện từ?',
+ o:['Sóng vô tuyến, sóng vi ba, hồng ngoại.','Sóng vi ba, tia X, tia gamma.','Tia tử ngoại, tia X, tia gamma.','Hồng ngoại, khả kiến, tử ngoại.'],a:[3],
+ why:'Theo kiến thức ôn tập, Mặt Trời phát ra chủ yếu <b>hồng ngoại, ánh sáng nhìn thấy (khả kiến), tử ngoại</b>.',
+ bad:{0:'Không phải ba loại chính đề muốn nói (sóng vô tuyến, vi ba không được kể).',1:'Tia X, tia gamma không phải bức xạ chính được kể của Mặt Trời trong đề.',2:'Tia X, tia gamma không thuộc nhóm; thiếu hồng ngoại và ánh sáng nhìn thấy.'},
+ vis:vSpec([2,3,4])},
+{id:46,q:'Trong thang sóng điện từ, loại sóng nào sau đây có bước sóng vào cỡ 10<sup>−10</sup> m',
+ o:['Tia hồng ngoại.','Ánh sáng nhìn thấy.','Tia tử ngoại.','Tia X.'],a:[3],
+ why:'Tia X có bước sóng cỡ <b>10⁻¹⁰ m</b> (rất ngắn).',
+ bad:{0:'Hồng ngoại cỡ 10⁻⁵ m (dài hơn nhiều).',1:'Ánh sáng nhìn thấy cỡ 10⁻⁷ m.',2:'Tử ngoại cỡ 10⁻⁸ m.'},
+ vis:vSpec([1])},
+{id:47,q:'Khi nói về bậc độ lớn bước sóng của các bức xạ trong thang sóng điện từ, phát biểu nào sau đây là <b>đúng</b>?',
+ o:['Tia hồng ngoại có bước sóng nhỏ hơn sóng vô tuyến nhưng lớn hơn bước sóng của ánh sáng nhìn thấy.','Tia tử ngoại có bậc độ lớn bước sóng lớn hơn tia hồng ngoại.','Tia X có bậc độ lớn bước sóng lớn hơn bước sóng của tia tử ngoại.','Ánh sáng nhìn thấy có bậc độ lớn bước sóng cỡ 10⁻³ m.'],a:[0],
+ why:'Thứ tự tăng dần của bước sóng: γ &lt; X &lt; tử ngoại &lt; nhìn thấy &lt; <b>hồng ngoại</b> &lt; vi ba &lt; <b>vô tuyến</b>. Hồng ngoại nằm giữa ánh sáng nhìn thấy và sóng vô tuyến.',
+ bad:{1:'Tử ngoại có bước sóng NHỎ hơn hồng ngoại (nó nằm gần tia X hơn).',2:'Tia X có bước sóng NHỎ hơn tử ngoại.',3:'Ánh sáng nhìn thấy cỡ 10⁻⁷ m chứ không phải 10⁻³ m.'},
+ vis:vSpec([3,4])},
+{id:48,q:'Trong chân không, cách sắp xếp nào sau đây đúng theo thứ tự bước sóng tăng dần của các bức xạ điện từ?',
+ o:['Sóng vô tuyến → tia hồng ngoại → ánh sáng nhìn thấy → tia tử ngoại.','Tia gamma → tia X → tia tử ngoại → ánh sáng nhìn thấy.','Tia X → tia gamma → ánh sáng nhìn thấy → tia hồng ngoại.','Ánh sáng nhìn thấy → tia tử ngoại → tia X → sóng vô tuyến.'],a:[1],
+ why:'Bước sóng tăng dần: <b>gamma → X → tử ngoại → nhìn thấy</b> → hồng ngoại → vi ba → vô tuyến. Đáp án B đúng thứ tự này.',
+ bad:{0:'Đây là thứ tự bước sóng GIẢM dần (vô tuyến dài nhất).',2:'Sai vì tia gamma ngắn hơn tia X nên phải đứng đầu.',3:'Lộn xộn: tử ngoại có bước sóng ngắn hơn ánh sáng nhìn thấy, và vô tuyến phải ở cuối.'},
+ vis:vSpec([0,1,2,3])}
+];
+
+/* ---------- LOGIC QUIZ ---------- */
+const app=document.getElementById('app');
+const LET=['A','B','C','D'];
+let deck=[],idx=0,score=0,wrong=[],cur=null,done=false,lastMode='all';
+function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function home(){
+  app.innerHTML=`<h1>⚛️ Quiz trắc nghiệm Vật lí 11 – Ôn tập HKI</h1>
+  <div class="card"><p>Gồm <b>${Q.length} câu trắc nghiệm</b> lấy từ Phần I của hướng dẫn ôn tập (dao động cơ, sóng cơ, sóng điện từ).</p>
+  <ul class="l"><li>Mỗi lần làm, <b>thứ tự câu hỏi và vị trí A–D được xáo trộn</b>.</li><li>Trả lời sai: hiện ngay <b>giải thích dễ hiểu + hình minh hoạ</b> vì sao đáp án đó sai.</li><li>Bàn phím: bấm A/B/C/D (hoặc 1–4) để chọn, Enter để sang câu sau.</li></ul>
+  <button class="btn" id="b1">Làm tất cả ${Q.length} câu</button><button class="btn alt" id="b2">Luyện nhanh 15 câu ngẫu nhiên</button></div>`;
+  document.getElementById('b1').onclick=()=>start(Q,Q.length,'all');
+  document.getElementById('b2').onclick=()=>start(Q,15,'quick');
+}
+function start(pool,n,mode){lastMode=mode;deck=shuffle(pool).slice(0,n);idx=0;score=0;wrong=[];ask()}
+function ask(){
+  const q=deck[idx];done=false;
+  cur={q,order:shuffle([0,1,2,3])};
+  app.innerHTML=`<div class="top"><span>Câu ${idx+1}/${deck.length}</span><span>Đúng: ${score}</span></div><div class="bar"><i style="width:${idx/deck.length*100}%"></i></div>
+  <div class="card"><div class="q">${q.q}</div>${q.fig||''}
+  <div id="opts">${cur.order.map((o,i)=>`<button class="opt" data-i="${i}"><b>${LET[i]}.</b><span>${q.o[o]}</span></button>`).join('')}</div><div id="fb"></div></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+  window.scrollTo(0,0);
+}
+function pick(i){
+  if(done)return;done=true;
+  const q=cur.q,orig=cur.order[i],ok=q.a.includes(orig);
+  const btns=[...document.querySelectorAll('.opt')];
+  btns.forEach((b,k)=>{b.disabled=true;const o=cur.order[k];if(q.a.includes(o)){b.classList.add('ok');b.querySelector('b').textContent='✔ '+LET[k]+'.'}else if(k===i){b.classList.add('no');b.querySelector('b').textContent='✘ '+LET[k]+'.'}});
+  if(ok)score++;else wrong.push(q);
+  const correctLetters=q.a.map(o=>LET[cur.order.indexOf(o)]).join(' hoặc ');
+  const others=cur.order.map((o,k)=>({o,k})).filter(x=>!q.a.includes(x.o)&&(ok||x.k!==i));
+  let h=`<div class="fb ${ok?'good':'bad'}"><h3>${ok?'✅ Chính xác!':'❌ Chưa đúng — đáp án đúng là '+correctLetters}</h3>`;
+  if(q.warn)h+=`<div class="warn">⚠️ ${q.warn}</div>`;
+  if(!ok)h+=`<div class="box wrongbox"><h4>Vì sao đáp án ${LET[i]} sai?</h4>${q.bad[orig]||'Không phù hợp với đề bài.'}</div>`;
+  h+=`<div class="box"><h4>Giải thích đáp án đúng</h4>${q.why}</div>`;
+  if(q.steps)h+=`<div class="box"><h4>Cách giải từng bước</h4><div class="steps">${q.steps.map(s=>`<div>${s}</div>`).join('')}</div></div>`;
+  if(q.vis)h+=`<div class="box"><h4>Hình minh hoạ</h4>${q.vis}</div>`;
+  if(others.length)h+=`<details><summary>Xem vì sao các đáp án còn lại ${q.id===9||q.id===29||q.id===40||q.id===44?'(đúng nên không chọn)':'sai'}</summary>${others.map(x=>`<div class="box"><b>${LET[x.k]}.</b> ${q.o[x.o]}<br>→ ${q.bad[x.o]||''}</div>`).join('')}</details>`;
+  h+=`<button class="btn" id="nx">${idx+1<deck.length?'Câu tiếp theo →':'Xem kết quả'}</button></div>`;
+  document.getElementById('fb').innerHTML=h;
+  document.getElementById('nx').onclick=next;
+  document.getElementById('fb').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function next(){idx++;if(idx<deck.length)ask();else result()}
+function result(){
+  const p=Math.round(score/deck.length*100);
+  const msg=p>=90?'Xuất sắc! Bạn nắm rất vững.':p>=70?'Khá tốt — xem lại các câu sai để chắc điểm.':p>=50?'Cần ôn thêm: đọc kĩ phần giải thích các câu sai.':'Đừng nản! Làm lại và đọc kĩ phần giải thích nhé.';
+  app.innerHTML=`<div class="card" style="text-align:center"><p class="big">${score}/${deck.length}</p><p><b>${p}%</b> — ${msg}</p>
+  <button class="btn" id="again">🔀 Làm lại (xáo trộn mới)</button>${wrong.length?`<button class="btn alt" id="rw">Luyện lại ${wrong.length} câu sai</button>`:''}<button class="btn alt" id="hm">Về trang đầu</button></div>
+  ${wrong.length?`<div class="card"><b>Các câu bạn đã sai:</b><ul class="l">${wrong.map(q=>`<li>${q.q}</li>`).join('')}</ul></div>`:'<div class="card">🎉 Bạn không sai câu nào!</div>'}`;
+  document.getElementById('again').onclick=()=>lastMode=='quick'?start(Q,15,'quick'):(lastMode=='wrong'?start(deck,deck.length,'wrong'):start(Q,Q.length,'all'));
+  if(wrong.length)document.getElementById('rw').onclick=()=>start(wrong.slice(),wrong.length,'wrong');
+  document.getElementById('hm').onclick=home;
+  window.scrollTo(0,0);
+}
+document.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(!done&&document.querySelector('.opt')){const m={a:0,b:1,c:2,d:3,'1':0,'2':1,'3':2,'4':3}[k];if(m!==undefined)pick(m)}
+  else if(done&&e.key==='Enter'){const n=document.getElementById('nx');if(n)n.click()}
+});
+home();
+</script>
+</body>
+</html>
