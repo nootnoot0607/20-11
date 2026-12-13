@@ -1,5 +1,12 @@
 {
   "skills": {
+    "ffmpeg": {
+      "commit": "b8490b57410d042b032508fecf35c0a376584ef5",
+      "computedHash": "8eb6151a44cc631404ab9c718bbc8552f6422b3ea44292cf47fc5d04c770014f",
+      "skillPath": ".claude/skills/ffmpeg/SKILL.md",
+      "source": "digitalsamba/claude-code-video-toolkit",
+      "sourceType": "github"
+    },
     "heygen-avatar": {
       "commit": "cbb4f89c91d2adb054706d7a0702557ba864a0f5",
       "computedHash": "35db4066227d5719d78751c22da69e2775a11018233941ede2f2e56534c8e898",
