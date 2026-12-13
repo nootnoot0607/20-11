@@ -1,5 +1,12 @@
 {
   "skills": {
+    "elevenlabs": {
+      "commit": "b8490b57410d042b032508fecf35c0a376584ef5",
+      "computedHash": "540f6ae3ad668172ee7dca020910028ab2e6d70f77c44e4274448775fe07f3dc",
+      "skillPath": ".claude/skills/elevenlabs/SKILL.md",
+      "source": "digitalsamba/claude-code-video-toolkit",
+      "sourceType": "github"
+    },
     "ffmpeg": {
       "commit": "b8490b57410d042b032508fecf35c0a376584ef5",
       "computedHash": "8eb6151a44cc631404ab9c718bbc8552f6422b3ea44292cf47fc5d04c770014f",
