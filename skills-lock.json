@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "heygen-avatar": {
+      "commit": "cbb4f89c91d2adb054706d7a0702557ba864a0f5",
+      "computedHash": "35db4066227d5719d78751c22da69e2775a11018233941ede2f2e56534c8e898",
+      "skillPath": "heygen-avatar/SKILL.md",
+      "source": "heygen-com/skills",
+      "sourceType": "github"
+    },
+    "heygen-translate": {
+      "commit": "cbb4f89c91d2adb054706d7a0702557ba864a0f5",
+      "computedHash": "dc9ca9f5c01c6aaf3b1a5002cf3378fc2329d863ff96f2fbe905c6ff2e3d9442",
+      "skillPath": "heygen-translate/SKILL.md",
+      "source": "heygen-com/skills",
+      "sourceType": "github"
+    },
+    "heygen-video": {
+      "commit": "cbb4f89c91d2adb054706d7a0702557ba864a0f5",
+      "computedHash": "9d76358d1ab4ff9da13be51104f83562102ee6f5415e1d5f599b7af61a420922",
+      "skillPath": "heygen-video/SKILL.md",
+      "source": "heygen-com/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
